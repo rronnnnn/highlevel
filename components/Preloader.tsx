@@ -47,7 +47,8 @@ export default function Preloader() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-black transition-opacity ease-in-out ${
+      // phones skip the preloader; Hero.tsx and .hero-object rely on the same breakpoint
+      className={`fixed inset-0 z-[100] hidden items-center justify-center bg-black transition-opacity md:flex ease-in-out ${
         overlayVisible ? "opacity-100" : "opacity-0"
       }`}
       style={{ transitionDuration: `${PRELOADER_OVERLAY_OUT_MS}ms` }}

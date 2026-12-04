@@ -37,22 +37,27 @@ export default function Hero() {
       // never the same element/property the scroll-scrub timeline below
       // controls — so the two animations can't fight over ownership of the
       // same transform and the scroll timeline can be wired up immediately.
-      const loadTl = gsap.timeline({
-        delay: PRELOADER_REVEAL_MS / 1000,
-        defaults: { ease: "power3.out" },
-      });
+      //
+      // Phones have no preloader hiding the page until this runs, so there the
+      // text is simply visible and the objects zoom in with CSS (.hero-object).
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        const loadTl = gsap.timeline({
+          delay: PRELOADER_REVEAL_MS / 1000,
+          defaults: { ease: "power3.out" },
+        });
 
-      heroObjects.forEach((obj, i) => {
-        const el = driftRefs.current[obj.id];
-        if (!el) return;
-        loadTl.from(el, { scale: 1.6, opacity: 0, duration: 1.2 }, i * 0.08);
-      });
+        heroObjects.forEach((obj, i) => {
+          const el = driftRefs.current[obj.id];
+          if (!el) return;
+          loadTl.from(el, { scale: 1.6, opacity: 0, duration: 1.2 }, i * 0.08);
+        });
 
-      loadTl
-        .from(metaInnerRef.current, { opacity: 0, scale: 1.3, y: 10, duration: 0.8 }, 0.1)
-        .from(headlineInnerRef.current, { opacity: 0, scale: 1.15, y: 24, duration: 1 }, 0.2)
-        .from(sublineInnerRef.current, { opacity: 0, scale: 1.08, y: 16, duration: 0.9 }, 0.4)
-        .from(scrollCueInnerRef.current, { opacity: 0, y: 10, duration: 0.6 }, 0.7);
+        loadTl
+          .from(metaInnerRef.current, { opacity: 0, scale: 1.3, y: 10, duration: 0.8 }, 0.1)
+          .from(headlineInnerRef.current, { opacity: 0, scale: 1.15, y: 24, duration: 1 }, 0.2)
+          .from(sublineInnerRef.current, { opacity: 0, scale: 1.08, y: 16, duration: 0.9 }, 0.4)
+          .from(scrollCueInnerRef.current, { opacity: 0, y: 10, duration: 0.6 }, 0.7);
+      }
 
       // idle drift, runs regardless of viewport size — same element as the
       // load-in zoom above, but a different property (translate vs
@@ -167,7 +172,7 @@ export default function Hero() {
       className="relative h-screen w-full overflow-hidden bg-background"
     >
       <div className="pointer-events-none absolute inset-0">
-        {heroObjects.map((obj) => (
+        {heroObjects.map((obj, i) => (
           <div
             key={obj.id}
             ref={(el) => {
@@ -194,8 +199,8 @@ export default function Hero() {
                 // on scroll, so it keeps the full layout width
                 sizes={`(max-width: 767px) ${Math.round(obj.width * obj.scale)}px, ${obj.width}px`}
                 loading="eager"
-                className="opacity-90"
-                style={{ width: obj.width, height: "auto" }}
+                className="hero-object opacity-90"
+                style={{ width: obj.width, height: "auto", animationDelay: `${i * 0.08}s` }}
               />
             </div>
           </div>

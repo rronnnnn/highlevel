@@ -97,3 +97,17 @@ body {
     transition: none;
   }
 }
+
+/* Phones only: no preloader there, so the entrance can't wait for JS */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .hero-object {
+    animation: hero-object-in 1.2s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
+  }
+}
+
+@keyframes hero-object-in {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}

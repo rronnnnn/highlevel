@@ -117,7 +117,9 @@ export default function ServicesSection() {
           side="left"
           loop
           draggable={!isCoarsePointer}
-          textColor="rgba(237,237,237,0.35)"
+          // keeps even the furthest option above the 3:1 contrast minimum
+          textColor="rgba(237,237,237,0.65)"
+          fade={0.12}
           activeColor="#ffffff"
         />
       </div>
