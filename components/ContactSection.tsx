@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { motion } from "framer-motion";
+import Reveal from "@/components/Reveal";
 import { contact } from "@/lib/content";
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -64,15 +64,11 @@ export default function ContactSection() {
       className="relative w-full border-t border-hairline bg-background px-6 py-24 md:py-32"
     >
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <motion.h2
-          className="display-heavy text-[10vw] leading-none text-foreground sm:text-6xl md:text-7xl"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-10% 0px" }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-        >
-          {contact.heading}
-        </motion.h2>
+        <Reveal y={24}>
+          <h2 className="display-heavy text-[10vw] leading-none text-foreground sm:text-6xl md:text-7xl">
+            {contact.heading}
+          </h2>
+        </Reveal>
 
         {status === "success" ? (
           <p className="mt-14 text-lg text-foreground-dim/90">

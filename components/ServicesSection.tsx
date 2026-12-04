@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import OptionWheel, { type OptionWheelHandle } from "@/components/OptionWheel";
 import { getGsap } from "@/lib/gsap";
+import { deferSetup } from "@/lib/deferSetup";
 import { serviceLabels } from "@/lib/content";
 
 // how much scroll distance (as % of viewport height) the section holds for —
@@ -59,7 +60,8 @@ export default function ServicesSection() {
       }, SETTLE_DELAY_MS);
     };
 
-    const ctx = gsap.context(() => {
+    const ctx = gsap.context(() => {}, sectionRef);
+    const cancelSetup = deferSetup(() => ctx.add(() => {
       ScrollTrigger.matchMedia({
         "(min-width: 768px)": () => {
           ScrollTrigger.create({
@@ -82,9 +84,10 @@ export default function ServicesSection() {
           });
         },
       });
-    }, sectionRef);
+    }));
 
     return () => {
+      cancelSetup();
       ctx.revert();
       if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
     };

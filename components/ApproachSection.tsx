@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getGsap } from "@/lib/gsap";
+import { deferSetup } from "@/lib/deferSetup";
 import { approach } from "@/lib/content";
 
 // keep only steps 1, 2, and 5 — Strategy first, Designed to the pixel, A partnership after launch
@@ -146,7 +147,8 @@ export default function ApproachSection() {
     ).matches;
     if (prefersReducedMotion || !size.width || !size.height) return;
 
-    const ctx = gsap.context(() => {
+    const ctx = gsap.context(() => {}, sectionRef);
+    const cancelSetup = deferSetup(() => ctx.add(() => {
       ScrollTrigger.matchMedia({
         "(min-width: 768px)": () => {
           // step0 starts in place; step1 waits off to the right (it slides in
@@ -292,9 +294,12 @@ export default function ApproachSection() {
           }
         },
       });
-    }, sectionRef);
+    }));
 
-    return () => ctx.revert();
+    return () => {
+      cancelSetup();
+      ctx.revert();
+    };
   }, [size.width, size.height, h, mobilePathD]);
 
   return (

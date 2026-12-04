@@ -57,7 +57,8 @@ export default function Preloader() {
         alt="High Level"
         width={220}
         height={126}
-        priority
+        sizes="192px"
+        preload
         className={`h-auto w-40 transition-opacity ease-in-out sm:w-48 ${
           logoVisible ? "opacity-100" : "opacity-0"
         }`}

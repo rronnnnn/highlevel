@@ -26,6 +26,8 @@ export default function Hero() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    const driftTweens: gsap.core.Tween[] = [];
+
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) return;
 
@@ -58,21 +60,23 @@ export default function Hero() {
       heroObjects.forEach((obj) => {
         const el = driftRefs.current[obj.id];
         if (!el) return;
-        gsap.to(el, {
-          y: obj.driftAmplitude,
-          duration: obj.driftDuration,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
-        gsap.to(el, {
-          x: obj.driftAmplitude * 0.6,
-          duration: obj.driftDuration * 1.3,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: obj.driftDuration * 0.2,
-        });
+        driftTweens.push(
+          gsap.to(el, {
+            y: obj.driftAmplitude,
+            duration: obj.driftDuration,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          }),
+          gsap.to(el, {
+            x: obj.driftAmplitude * 0.6,
+            duration: obj.driftDuration * 1.3,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            delay: obj.driftDuration * 0.2,
+          })
+        );
       });
 
       ScrollTrigger.matchMedia({
@@ -145,7 +149,16 @@ export default function Hero() {
       });
     }, sectionRef);
 
-    return () => ctx.revert();
+    // no point animating objects nobody can see
+    const visibility = new IntersectionObserver(([entry]) => {
+      driftTweens.forEach((tween) => tween.paused(!entry.isIntersecting));
+    });
+    if (sectionRef.current) visibility.observe(sectionRef.current);
+
+    return () => {
+      visibility.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   return (
@@ -177,7 +190,10 @@ export default function Hero() {
                 alt=""
                 width={obj.width}
                 height={obj.height}
-                priority
+                // phones draw these at the resting scale; desktop zooms them up
+                // on scroll, so it keeps the full layout width
+                sizes={`(max-width: 767px) ${Math.round(obj.width * obj.scale)}px, ${obj.width}px`}
+                loading="eager"
                 className="opacity-90"
                 style={{ width: obj.width, height: "auto" }}
               />
