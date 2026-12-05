@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { getGsap } from "@/lib/gsap";
 import { deferSetup } from "@/lib/deferSetup";
 import { approach } from "@/lib/content";
@@ -23,6 +23,12 @@ export default function ApproachSection() {
   const mobileMarkerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mobilePathRef = useRef<SVGPathElement>(null);
   const mobileCursorRef = useRef<SVGGElement>(null);
+  const drawnRefs = useRef<(SVGPathElement | null)[]>([]);
+  const glowRefs = useRef<(SVGPathElement | null)[]>([]);
+  const readoutRef = useRef<SVGTextElement>(null);
+  const mobileReadoutRef = useRef<SVGTextElement>(null);
+  const mobileGlowRef = useRef<SVGPathElement>(null);
+  const uid = useId().replace(/:/g, "");
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [mobilePoints, setMobilePoints] = useState<{ x: number; y: number }[]>([]);
 
@@ -70,10 +76,12 @@ export default function ApproachSection() {
 
   // three waypoints: Strategy first (left) -> Designed to the pixel (right)
   // -> A partnership after launch (center, lower)
+  // each point sits just above its step, so the line flows over the copy
+  // rather than through it
   const points = [
-    { x: w * 0.1, y: h * 0.46 },
-    { x: w * 0.9, y: h * 0.46 },
-    { x: w * 0.5, y: h * 0.86 },
+    { x: w * 0.07, y: h * 0.33 },
+    { x: w * 0.93, y: h * 0.33 },
+    { x: w * 0.5, y: h * 0.63 },
   ];
 
   // two separate path segments (rather than one combined path) so each
@@ -81,63 +89,30 @@ export default function ApproachSection() {
   // MotionPathPlugin measures progress by arc length along the WHOLE path,
   // so a single path made the cursor arrive at the middle waypoint out of
   // sync with when the text actually swapped (segments aren't equal length)
-  const segment1D = `M${points[0].x},${points[0].y} C${w * 0.36},${h * 0.58} ${w * 0.64},${h * 0.58} ${points[1].x},${points[1].y}`;
-  const segment2D = `M${points[1].x},${points[1].y} C${w * 0.86},${h * 0.7} ${w * 0.64},${h * 0.86} ${points[2].x},${points[2].y}`;
+  // One flowing line: a slow wave from left to right, then a soft hook back
+  // into the last step. Segment 2 leaves point 1 along the same tangent
+  // segment 1 arrives with, so the join is invisible.
+  const c1a = { x: w * 0.32, y: h * 0.17 };
+  const c1b = { x: w * 0.62, y: h * 0.47 };
+  const tangent = { x: points[1].x - c1b.x, y: points[1].y - c1b.y };
+  const c2a = { x: points[1].x + tangent.x * 0.32, y: points[1].y + tangent.y * 0.32 };
+  const c2b = { x: w * 0.72, y: h * 0.55 };
+  const segment1D = `M${points[0].x},${points[0].y} C${c1a.x},${c1a.y} ${c1b.x},${c1b.y} ${points[1].x},${points[1].y}`;
+  const segment2D = `M${points[1].x},${points[1].y} C${c2a.x},${c2a.y} ${c2b.x},${c2b.y} ${points[2].x},${points[2].y}`;
 
-  // mobile path: rather than tracing straight down through the markers, each
-  // leg swoops out wide to the right, curls back into a loop, then sweeps
-  // back left through the marker column before settling into the next point
-  // — the markers all sit near the left edge, so there's no room to loop left
-  // without the curve vanishing off-canvas under the section's overflow-hidden;
-  // swinging right (where there's space) keeps every loop on screen while
-  // still reading as one continuous right-to-left doodle, not a ruler line
-  const loopLeg = (
-    x0: number,
-    y0: number,
-    x1: number,
-    y1: number,
-    amp: number,
-    loopFrac: number
-  ) => {
+  // mobile path: a soft wave down the left gutter, through each marker,
+  // bowing into the indent beside the copy and never across it
+  const mobileLeg = (x0: number, y0: number, x1: number, y1: number, bow: number) => {
     const dy = y1 - y0;
-    const far = w * amp;
-    const loopX = x0 + w * loopFrac;
-    const back = -w * 0.12;
-    const c1x = x0 + far * 0.55;
-    const c1y = y0 + dy * 0.08;
-    const c2x = x0 + far;
-    const c2y = y0 + dy * 0.3;
-    const loopY = y0 + dy * 0.42;
-    const c3x = x0 + back;
-    const c3y = y0 + dy * 0.62;
-    const c4x = x0 + w * loopFrac * 0.25;
-    const c4y = y0 + dy * 0.84;
-    return (
-      `C${c1x},${c1y} ${c2x},${c2y} ${loopX},${loopY} ` +
-      `C${c3x},${c3y} ${c4x},${c4y} ${x1},${y1}`
-    );
+    return `C${x0 + bow},${y0 + dy * 0.3} ${x1 + bow * 0.6},${y1 - dy * 0.45} ${x1},${y1}`;
   };
 
   const mobilePathD =
     mobilePoints.length === 3 && mobilePoints.every((p) => p.x || p.y)
       ? `M${mobilePoints[0].x},${mobilePoints[0].y} ` +
-        loopLeg(
-          mobilePoints[0].x,
-          mobilePoints[0].y,
-          mobilePoints[1].x,
-          mobilePoints[1].y,
-          0.78,
-          0.28
-        ) +
+        mobileLeg(mobilePoints[0].x, mobilePoints[0].y, mobilePoints[1].x, mobilePoints[1].y, 30) +
         " " +
-        loopLeg(
-          mobilePoints[1].x,
-          mobilePoints[1].y,
-          mobilePoints[2].x,
-          mobilePoints[2].y,
-          0.55,
-          0.42
-        )
+        mobileLeg(mobilePoints[1].x, mobilePoints[1].y, mobilePoints[2].x, mobilePoints[2].y, 22)
       : "";
 
   useEffect(() => {
@@ -145,7 +120,28 @@ export default function ApproachSection() {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion || !size.width || !size.height) return;
+    if (prefersReducedMotion) {
+      // A still diagram: the full line, no cursor parked in a corner.
+      gsap.set([cursorRef.current, mobileCursorRef.current], { autoAlpha: 0 });
+      return;
+    }
+    if (!size.width || !size.height) return;
+
+    // The x / y readout under the cursor, written straight to the DOM.
+    const readout = (cursor: Element | null, text: SVGTextElement | null) => () => {
+      if (!cursor || !text) return;
+      const x = Math.round(Number(gsap.getProperty(cursor, "x")));
+      const y = Math.round(Number(gsap.getProperty(cursor, "y")));
+      text.firstChild!.textContent = `x: ${x}`;
+      text.lastChild!.textContent = `y: ${y}`;
+    };
+    // Hide a path and get ready to draw it in from its start.
+    const undraw = (path: SVGPathElement | null) => {
+      if (!path) return 0;
+      const length = path.getTotalLength();
+      gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+      return length;
+    };
 
     const ctx = gsap.context(() => {}, sectionRef);
     const cancelSetup = deferSetup(() => ctx.add(() => {
@@ -164,10 +160,18 @@ export default function ApproachSection() {
               trigger: sectionRef.current,
               start: "top top",
               end: `+=${totalDuration * SEGMENT_VH}%`,
-              scrub: 1,
+              scrub: 1.2,
               pin: true,
               anticipatePin: 1,
             },
+            onUpdate: readout(cursorRef.current, readoutRef.current),
+          });
+
+          // The line draws itself in right behind the cursor, segment by segment.
+          [0, 1].forEach((i) => {
+            undraw(drawnRefs.current[i]);
+            undraw(glowRefs.current[i]);
+            tl.to([drawnRefs.current[i], glowRefs.current[i]], { strokeDashoffset: 0, duration: 1, ease: "none" }, i);
           });
 
           if (cursorRef.current && segment1Ref.current && segment2Ref.current) {
@@ -175,7 +179,7 @@ export default function ApproachSection() {
               motionPath: {
                 path: segment1Ref.current,
                 align: segment1Ref.current,
-                alignOrigin: [0.5, 0.5],
+                alignOrigin: [0, 0],
                 autoRotate: false,
                 start: 0,
               },
@@ -188,7 +192,7 @@ export default function ApproachSection() {
                 motionPath: {
                   path: segment1Ref.current,
                   align: segment1Ref.current,
-                  alignOrigin: [0.5, 0.5],
+                  alignOrigin: [0, 0],
                   autoRotate: false,
                   start: 0,
                   end: 1,
@@ -206,7 +210,7 @@ export default function ApproachSection() {
                 motionPath: {
                   path: segment2Ref.current,
                   align: segment2Ref.current,
-                  alignOrigin: [0.5, 0.5],
+                  alignOrigin: [0, 0],
                   autoRotate: false,
                   start: 0,
                   end: 1,
@@ -232,14 +236,13 @@ export default function ApproachSection() {
             1
           );
 
+          // Each point lights up as the cursor reaches it, and stays lit.
           steps.forEach((_, i) => {
             const marker = markerRefs.current[i];
             if (!marker) return;
-            tl.to(
-              marker,
-              { scale: 1.8, duration: 0.25, ease: "elastic.out(2.5, 1)", transformOrigin: "center" },
-              i
-            ).to(marker, { scale: 1, duration: 0.3 }, i + 0.25);
+            gsap.set(marker, { opacity: i === 0 ? 1 : 0.3, scale: i === 0 ? 1 : 0.7, transformOrigin: "center" });
+            if (i === 0) return;
+            tl.to(marker, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" }, i - 0.06);
           });
         },
         // mobile — steps stay in normal document flow (no pin, no crossfade);
@@ -258,11 +261,11 @@ export default function ApproachSection() {
           const cursor = mobileCursorRef.current;
           if (!path || !mobilePathD) return;
 
-          const length = path.getTotalLength();
-          gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+          undraw(path);
+          undraw(mobileGlowRef.current);
           if (cursor) {
             gsap.set(cursor, {
-              motionPath: { path, align: path, alignOrigin: [0.5, 0.5], autoRotate: false, start: 0 },
+              motionPath: { path, align: path, alignOrigin: [0, 0], autoRotate: false, start: 0 },
             });
           }
 
@@ -276,16 +279,17 @@ export default function ApproachSection() {
               // instead of trailing a beat behind
               start: "top 100%",
               end: "bottom 55%",
-              scrub: true,
+              scrub: 0.6,
             },
+            onUpdate: readout(cursor, mobileReadoutRef.current),
           });
 
-          tl.to(path, { strokeDashoffset: 0, ease: "none", duration: 1 }, 0);
+          tl.to([path, mobileGlowRef.current], { strokeDashoffset: 0, ease: "none", duration: 1 }, 0);
           if (cursor) {
             tl.to(
               cursor,
               {
-                motionPath: { path, align: path, alignOrigin: [0.5, 0.5], autoRotate: false, start: 0, end: 1 },
+                motionPath: { path, align: path, alignOrigin: [0, 0], autoRotate: false, start: 0, end: 1 },
                 ease: "none",
                 duration: 1,
               },
@@ -322,24 +326,42 @@ export default function ApproachSection() {
           height="100%"
           aria-hidden
         >
-          <path
-            ref={segment1Ref}
-            d={segment1D}
-            fill="none"
-            stroke="rgba(237,237,237,0.28)"
-            strokeWidth={2}
-            strokeDasharray="2 10"
-            strokeLinecap="round"
-          />
-          <path
-            ref={segment2Ref}
-            d={segment2D}
-            fill="none"
-            stroke="rgba(237,237,237,0.28)"
-            strokeWidth={2}
-            strokeDasharray="2 10"
-            strokeLinecap="round"
-          />
+          <Defs uid={uid} width={w} />
+          {[segment1D, segment2D].map((d, i) => (
+            <g key={i}>
+              {/* the faint dotted guide the line will follow */}
+              <path
+                ref={i === 0 ? segment1Ref : segment2Ref}
+                d={d}
+                fill="none"
+                stroke="rgba(237,237,237,0.1)"
+                strokeWidth={1.5}
+                strokeDasharray="1.5 9"
+                strokeLinecap="round"
+              />
+              <path
+                ref={(el) => {
+                  glowRefs.current[i] = el;
+                }}
+                d={d}
+                fill="none"
+                stroke={`url(#${uid}-line)`}
+                strokeOpacity={0.12}
+                strokeWidth={9}
+                strokeLinecap="round"
+              />
+              <path
+                ref={(el) => {
+                  drawnRefs.current[i] = el;
+                }}
+                d={d}
+                fill="none"
+                stroke={`url(#${uid}-line)`}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+              />
+            </g>
+          ))}
           {points.map((p, i) => (
             <circle
               key={steps[i].number}
@@ -348,17 +370,12 @@ export default function ApproachSection() {
               }}
               cx={p.x}
               cy={p.y}
-              r={4}
-              fill="rgba(237,237,237,0.4)"
+              r={7}
+              fill={`url(#${uid}-sphere)`}
+              style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,0.6))" }}
             />
           ))}
-          <g ref={cursorRef}>
-            <path
-              d="M-7.5,-9.5 L-7.5,9.5 L-2,5 L1,10.5 L3.5,9 L0.5,3.5 L7.5,3.5 Z"
-              fill="#ffffff"
-              style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.55))" }}
-            />
-          </g>
+          <Pointer ref={cursorRef} readoutRef={readoutRef} uid={uid} />
         </svg>
 
         {mobilePathD && (
@@ -368,21 +385,33 @@ export default function ApproachSection() {
             height="100%"
             aria-hidden
           >
+            <Defs uid={`${uid}m`} width={w} />
+            <path
+              d={mobilePathD}
+              fill="none"
+              stroke="rgba(237,237,237,0.1)"
+              strokeWidth={1.5}
+              strokeDasharray="1.5 9"
+              strokeLinecap="round"
+            />
+            <path
+              ref={mobileGlowRef}
+              d={mobilePathD}
+              fill="none"
+              stroke={`url(#${uid}m-line)`}
+              strokeOpacity={0.12}
+              strokeWidth={8}
+              strokeLinecap="round"
+            />
             <path
               ref={mobilePathRef}
               d={mobilePathD}
               fill="none"
-              stroke="rgba(237,237,237,0.35)"
-              strokeWidth={2}
+              stroke={`url(#${uid}m-line)`}
+              strokeWidth={2.25}
               strokeLinecap="round"
             />
-            <g ref={mobileCursorRef}>
-              <path
-                d="M-6,-7.5 L-6,7.5 L-1.5,4 L0.8,8.5 L2.8,7.5 L0.4,2.8 L6,2.8 Z"
-                fill="#ffffff"
-                style={{ filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.55))" }}
-              />
-            </g>
+            <Pointer ref={mobileCursorRef} readoutRef={mobileReadoutRef} uid={`${uid}m`} small />
           </svg>
         )}
 
@@ -393,7 +422,7 @@ export default function ApproachSection() {
               stepRefs.current[i] = el;
             }}
             className={
-              "flex max-w-md flex-col gap-4 " +
+              "relative flex max-w-md flex-col gap-4 pl-10 md:pl-0 " +
               (i === 0
                 ? "md:absolute md:left-[6%] md:top-1/2 md:-translate-y-1/2 md:items-start md:text-left"
                 : i === 1
@@ -405,7 +434,7 @@ export default function ApproachSection() {
               ref={(el) => {
                 mobileMarkerRefs.current[i] = el;
               }}
-              className="h-2 w-2 rounded-full bg-white/40 md:hidden"
+              className="absolute left-0 top-0.5 h-3 w-3 rounded-full bg-[radial-gradient(circle_at_35%_30%,#fff_0%,#c6c9d0_45%,#5b5f69_100%)] shadow-[0_3px_6px_rgba(0,0,0,0.6)] md:hidden"
               aria-hidden
             />
             <span className="section-number text-foreground-dim">
@@ -421,5 +450,69 @@ export default function ApproachSection() {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Silver line gradient and the sphere used for the points. */
+function Defs({ uid, width }: { uid: string; width: number }) {
+  return (
+    <defs>
+      <linearGradient id={`${uid}-line`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={width} y2="0">
+        <stop offset="0" stopColor="#7d818c" />
+        <stop offset="0.45" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#c6c9d0" />
+      </linearGradient>
+      <radialGradient id={`${uid}-sphere`} cx="0.36" cy="0.3" r="0.75">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="0.45" stopColor="#c6c9d0" />
+        <stop offset="1" stopColor="#4f535c" />
+      </radialGradient>
+      <linearGradient id={`${uid}-pointer`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#9a9ea8" />
+      </linearGradient>
+    </defs>
+  );
+}
+
+/** The cursor: tip on the line, silver, with its position written under it. */
+function Pointer({
+  ref,
+  readoutRef,
+  uid,
+  small = false,
+}: {
+  ref: React.Ref<SVGGElement>;
+  readoutRef: React.Ref<SVGTextElement>;
+  uid: string;
+  small?: boolean;
+}) {
+  return (
+    <g ref={ref}>
+      <g transform={`translate(5 5) scale(${small ? 0.8 : 1})`}>
+        <path
+          d="M1.6,0.6 L26,9.4 Q28.4,10.4 26,11.6 L15.4,15.4 L11.6,26 Q10.4,28.4 9.4,26 L0.6,1.6 Q0.1,0.1 1.6,0.6 Z"
+          fill={`url(#${uid}-pointer)`}
+          stroke="rgba(255,255,255,0.55)"
+          strokeWidth={0.75}
+          strokeLinejoin="round"
+          style={{ filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.6))" }}
+        />
+        <text
+          ref={readoutRef}
+          visibility={small ? "hidden" : undefined}
+          x={34}
+          y={40}
+          fill="rgba(237,237,237,0.45)"
+          fontSize={small ? 11 : 13}
+          style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em" }}
+        >
+          <tspan x={34}>x: 0</tspan>
+          <tspan x={34} dy="1.35em">
+            y: 0
+          </tspan>
+        </text>
+      </g>
+    </g>
   );
 }

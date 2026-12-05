@@ -2,7 +2,6 @@ export const hero = {
   headline: "This is what digital looks like.",
   subline:
     "A full-service digital studio building the work people actually remember.",
-  meta: "07 services · 01 standard",
   intro:
     "We build websites, applications, and intelligent systems for brands that refuse to blend in.",
 };

@@ -100,7 +100,6 @@ export default function ServicesSection() {
       className="relative w-full border-t border-hairline bg-background px-6 py-24 md:flex md:h-screen md:flex-col md:py-16"
     >
       <div className="mx-auto flex max-w-4xl shrink-0 flex-col items-center gap-4 text-center">
-        <span className="meta-label">07 services · 01 standard</span>
         <h2 className="display-heavy text-[10vw] leading-none text-foreground sm:text-6xl md:text-7xl">
           Our services:
         </h2>

@@ -13,8 +13,6 @@ export default function Hero() {
   const headlineInnerRef = useRef<HTMLSpanElement>(null);
   const sublineRef = useRef<HTMLParagraphElement>(null);
   const sublineInnerRef = useRef<HTMLSpanElement>(null);
-  const metaRef = useRef<HTMLDivElement>(null);
-  const metaInnerRef = useRef<HTMLSpanElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
   const scrollCueInnerRef = useRef<HTMLSpanElement>(null);
   const scrubRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -53,7 +51,6 @@ export default function Hero() {
         });
 
         loadTl
-          .from(metaInnerRef.current, { opacity: 0, scale: 1.3, y: 10, duration: 0.8 }, 0.1)
           .from(headlineInnerRef.current, { opacity: 0, scale: 1.15, y: 24, duration: 1 }, 0.2)
           .from(sublineInnerRef.current, { opacity: 0, scale: 1.08, y: 16, duration: 0.9 }, 0.4)
           .from(scrollCueInnerRef.current, { opacity: 0, y: 10, duration: 0.6 }, 0.7);
@@ -118,7 +115,6 @@ export default function Hero() {
             0
           );
           tl.to(sublineRef.current, { yPercent: -20, opacity: 0, ease: "none" }, 0);
-          tl.to(metaRef.current, { opacity: 0, ease: "none" }, 0);
           tl.to(scrollCueRef.current, { opacity: 0, ease: "none" }, 0);
         },
         // mobile — lighter parallax, no pin
@@ -208,11 +204,6 @@ export default function Hero() {
       </div>
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
-        <div ref={metaRef} className="meta-label mb-6">
-          <span ref={metaInnerRef} className="inline-block">
-            {hero.meta}
-          </span>
-        </div>
         <h1
           ref={headlineRef}
           className="display-heavy max-w-5xl text-[12vw] text-foreground sm:text-[9vw] md:text-[7.5vw]"
