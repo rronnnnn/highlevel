@@ -1,138 +1,95 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
-import { getGsap } from "@/lib/gsap";
-import { deferSetup } from "@/lib/deferSetup";
 import { work } from "@/lib/content";
+import wallPoster from "@/public/work/wall.webp";
 
 export default function WorkSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const parallaxRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasPlayed, setHasPlayed] = useState(false);
 
+  // Reduced motion and data saver keep the poster. Otherwise, loop in view.
   useEffect(() => {
-    const { gsap } = getGsap();
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReducedMotion) return;
+    const video = videoRef.current;
+    if (!video) return;
+    const { connection } = navigator as Navigator & {
+      connection?: { saveData?: boolean };
+    };
+    if (
+      connection?.saveData ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
 
-    const ctx = gsap.context(() => {}, sectionRef);
-    const cancelSetup = deferSetup(() => ctx.add(() => {
-      if (headingRef.current) {
-        gsap.to(headingRef.current, {
-          opacity: 0.55,
-          scale: 1.02,
-          duration: 2.4,
-          ease: "sine.inOut",
-          repeat: -1,
-          yoyo: true,
-        });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) {
+        video.pause();
+        return;
       }
 
-      parallaxRefs.current.forEach((el) => {
-        if (!el) return;
-        gsap.fromTo(
-          el,
-          { scale: 1.22 },
-          {
-            scale: 1.02,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
-      });
-    }));
-
+      // Keep the poster if the browser blocks autoplay.
+      video.play().catch(() => {});
+    });
+    observer.observe(video);
     return () => {
-      cancelSetup();
-      ctx.revert();
+      observer.disconnect();
+      video.pause();
     };
   }, []);
 
   return (
     <section
-      ref={sectionRef}
       id="work"
-      className="relative w-full border-t border-hairline bg-background px-6 py-24 md:py-32"
+      className="relative w-full border-t border-hairline bg-background"
     >
-      <div className="mx-auto max-w-6xl">
-        <h2
-          ref={headingRef}
-          className="display-heavy mb-16 bg-gradient-to-r from-white via-white/60 to-white/25 bg-clip-text text-[10vw] leading-none text-transparent sm:text-6xl md:mb-20 md:text-7xl"
-        >
-          Our Work
-        </h2>
-
-        <div>
-          {work.map((project, i) => (
-            <Reveal
-              key={project.name}
-              y={32}
-              className="border-b border-hairline first:border-t first:border-hairline"
-            >
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block py-14 md:py-20"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-white/5 md:aspect-[16/9]">
-                  <div
-                    ref={(el) => {
-                      parallaxRefs.current[i] = el;
-                    }}
-                    className="absolute inset-0 will-change-transform"
-                  >
-                    <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105">
-                      <Image
-                        src={project.image}
-                        alt={project.name}
-                        fill
-                        sizes="(min-width: 768px) 90vw, 100vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center bg-background/0 opacity-0 transition-all duration-500 group-hover:bg-background/40 group-hover:opacity-100">
-                    <span className="meta-label rounded-full border border-hairline bg-background/70 px-5 py-2 text-foreground opacity-100">
-                      View Live ↗
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-baseline md:justify-between">
-                  <div>
-                    <h3 className="display-heavy text-2xl text-foreground sm:text-3xl md:text-4xl">
-                      {project.name}
-                    </h3>
-                    <p className="mt-2 max-w-md text-sm text-foreground-dim/70 sm:text-base">
-                      {project.description}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 md:shrink-0">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="meta-label rounded-full border border-hairline px-3 py-1 text-[0.65rem]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </a>
-            </Reveal>
-          ))}
+      <a
+        href={work.href}
+        aria-label={`${work.heading} ${work.cta}`}
+        className="group relative block h-[78svh] min-h-[460px] w-full overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground md:h-[92svh]"
+      >
+        <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]">
+          <Image
+            src={wallPoster}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover"
+            unoptimized
+          />
+          <video
+            ref={videoRef}
+            src="/work/wall.mp4"
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            tabIndex={-1}
+            onPlaying={() => setHasPlayed(true)}
+            onError={() => setHasPlayed(false)}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ opacity: hasPlayed ? 1 : 0 }}
+          />
         </div>
-      </div>
+
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,var(--background)_0%,transparent_16%,transparent_38%,rgb(8_8_8/.72)_72%,var(--background)_100%)]" />
+
+        <div className="absolute inset-x-0 bottom-0 px-6 pb-10 md:pb-16">
+          <Reveal
+            y={32}
+            className="mx-auto flex max-w-6xl flex-col items-start gap-7 md:flex-row md:items-end md:justify-between"
+          >
+            <h2 className="display-heavy bg-gradient-to-r from-white via-white/80 to-white/45 bg-clip-text pb-[0.14em] text-[13vw] leading-none text-transparent sm:text-7xl md:text-[7vw] lg:text-8xl">
+              {work.heading}
+            </h2>
+            <span className="shrink-0 rounded-full bg-foreground px-7 py-4 font-medium text-background motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-active:scale-[0.98] md:mb-3">
+              {work.cta} <span aria-hidden="true">→</span>
+            </span>
+          </Reveal>
+        </div>
+      </a>
     </section>
   );
 }

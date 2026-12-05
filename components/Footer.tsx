@@ -12,12 +12,11 @@ export default function Footer() {
 
   useEffect(() => {
     const { gsap } = getGsap();
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReducedMotion || !bigTextRef.current) return;
+    if (!bigTextRef.current) return;
 
-    const ctx = gsap.context(() => {
+    // Phones show the wordmark still and edge to edge; there is no room to slide it.
+    const media = gsap.matchMedia();
+    media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         bigTextRef.current,
         { xPercent: -14 },
@@ -34,7 +33,7 @@ export default function Footer() {
       );
     });
 
-    return () => ctx.revert();
+    return () => media.revert();
   }, []);
 
   return (
@@ -77,7 +76,7 @@ export default function Footer() {
       <div className="pointer-events-none mt-16 select-none overflow-hidden text-center">
         <span
           ref={bigTextRef}
-          className="display-heavy inline-block whitespace-nowrap text-[22vw] leading-none text-white md:text-[13vw]"
+          className="display-heavy inline-block whitespace-nowrap text-[length:calc((100vw-3rem)/5.6)] leading-none text-white md:text-[13vw]"
         >
           HIGH LEVEL
         </span>
