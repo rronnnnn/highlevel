@@ -1,44 +1,9 @@
-"use client";
-
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
 import { work } from "@/lib/content";
+import wallLoop from "@/public/work/wall-loop.webp";
 import wallPoster from "@/public/work/wall.webp";
 
 export default function WorkSection() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasPlayed, setHasPlayed] = useState(false);
-
-  // Reduced motion and data saver keep the poster. Otherwise, loop in view.
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const { connection } = navigator as Navigator & {
-      connection?: { saveData?: boolean };
-    };
-    if (
-      connection?.saveData ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) {
-        video.pause();
-        return;
-      }
-
-      // Keep the poster if the browser blocks autoplay.
-      video.play().catch(() => {});
-    });
-    observer.observe(video);
-    return () => {
-      observer.disconnect();
-      video.pause();
-    };
-  }, []);
-
   return (
     <section
       id="work"
@@ -49,30 +14,27 @@ export default function WorkSection() {
         aria-label={`${work.heading} ${work.cta}`}
         className="group relative block h-[78svh] min-h-[460px] w-full overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground md:h-[92svh]"
       >
-        <div className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]">
-          <Image
-            src={wallPoster}
+        <picture className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]">
+          <source
+            srcSet="/work/wall-loop.avif"
+            type="image/avif"
+            media="(prefers-reduced-motion: no-preference)"
+          />
+          <source
+            srcSet={wallLoop.src}
+            type="image/webp"
+            media="(prefers-reduced-motion: no-preference)"
+          />
+          <img
+            src={wallPoster.src}
             alt=""
-            fill
-            sizes="100vw"
-            className="object-cover"
-            unoptimized
+            width={wallPoster.width}
+            height={wallPoster.height}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
           />
-          <video
-            ref={videoRef}
-            src="/work/wall.mp4"
-            muted
-            loop
-            playsInline
-            preload="none"
-            aria-hidden="true"
-            tabIndex={-1}
-            onPlaying={() => setHasPlayed(true)}
-            onError={() => setHasPlayed(false)}
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ opacity: hasPlayed ? 1 : 0 }}
-          />
-        </div>
+        </picture>
 
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,var(--background)_0%,transparent_16%,transparent_38%,rgb(8_8_8/.72)_72%,var(--background)_100%)]" />
 
