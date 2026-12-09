@@ -1,0 +1,110 @@
+import type { BlogCopy } from "./types";
+
+const sq: BlogCopy = {
+  indexTitle: "Blog",
+  indexMetaTitle: "Blog: faqe interneti, aplikacione dhe rritje online",
+  indexDescription:
+    "Udhëzues të qartë për koston e një faqeje interneti, krijimin e faqes për biznes, WordPress apo faqe me porosi dhe më shumë, nga High Level, studio web nga Shkupi.",
+  heading: "Këshilla për faqe interneti, aplikacione dhe rritje online",
+  intro: "Udhëzues të shkurtër dhe të sinqertë për pronarët e bizneseve. Pa zhargon, pa fjalë boshe.",
+  minRead: "min lexim",
+  readArticle: "Lexo artikullin",
+  allArticles: "Të gjithë artikujt",
+  relatedService: "Shërbim i lidhur",
+  ctaTitle: "Keni një projekt në mendje?",
+  ctaText: "Na tregoni çfarë duhet të bëjë faqja. Pas një bisede të shkurtër merrni një ofertë të qartë.",
+  ctaButton: "Nis një projekt",
+  articles: {
+    "website-cost": {
+      slug: "sa-kushton-nje-faqe-interneti",
+      title: "Sa kushton një faqe interneti? Çfarë e përcakton çmimin",
+      metaTitle: "Sa kushton një faqe interneti? 6 gjëra që e përcaktojnë çmimin",
+      description:
+        "Pse një faqe interneti kushton shumë më tepër se një tjetër: faqet, dizajni, përmbajtja, funksionet, gjuhët dhe mirëmbajtja. Udhëzues i qartë para se të kërkoni ofertë.",
+      blocks: [
+        { p: "Është pyetja e parë që bëjnë pothuajse të gjithë klientët, dhe përgjigjja e sinqertë është: varet nga ajo që duhet të bëjë faqja. Dy faqe mund të duken të ngjashme, por të kërkojnë sasi krejt të ndryshme pune. Këto janë gjashtë gjërat që ndikojnë më shumë në çmim, që t'i krahasoni ofertat si duhet." },
+        { h2: "1. Sa faqe dhe të çfarë lloji" },
+        { p: "Një faqe e thjeshtë për një kafene është punë krejt tjetër nga një faqe me 20 seksione për një hotel me dhoma, oferta dhe restorant. Numëroni faqet që ju duhen vërtet, jo ato që ndoshta do t'i shtoni një ditë." },
+        { h2: "2. Dizajn me porosi apo shabllon" },
+        { p: "Shablloni është më i lirë dhe më i shpejtë, por faqja juaj do të duket si qindra të tjera. Dizajni me porosi ndërtohet rreth brendit dhe klientëve tuaj. Kërkon më shumë kohë dhe zakonisht sjell më shumë kërkesa." },
+        { h2: "3. Kush e shkruan përmbajtjen" },
+        { p: "Tekstet, fotot dhe videot janë shpesh ato që e vonojnë projektin. Nëse keni tashmë foto të mira dhe tekst të qartë, puna është më e vogël. Nëse studioja duhet të shkruajë, të përkthejë ose të xhirojë, kjo është punë shtesë." },
+        { h2: "4. Funksionet" },
+        { list: [
+          "Formularët e kontaktit dhe hartat janë të thjeshta.",
+          "Rezervimet online, pagesat dhe llogaritë e përdoruesve kërkojnë programim të vërtetë.",
+          "Lidhja me mjete të tjera (CRM, email, stok) shton edhe më shumë punë.",
+        ] },
+        { figure: { src: "/services/shots/melisa-1.webp", caption: "Rezervimet online, si këto për Studio Melisa, janë funksion, jo thjesht një faqe." } },
+        { h2: "5. Gjuhët" },
+        { p: "Shumë biznese në Maqedoni kanë nevojë për shqip, maqedonisht dhe anglisht. Çdo gjuhë do të thotë më shumë tekst, më shumë kontrolle dhe faqe të veçanta për Google, prandaj planifikojeni që në fillim." },
+        { h2: "6. Mirëmbajtja pas lansimit" },
+        { p: "Hostingu, domeni, përditësimet dhe ndryshimet e vogla kushtojnë diçka çdo vit. Pyesni çfarë përfshihet pas lansimit, jo vetëm çmimin e ndërtimit." },
+        { h2: "Si të merrni një ofertë të saktë" },
+        { p: "Shkruani çfarë duhet të bëjë faqja, cilat faqe ju duhen, në cilat gjuhë dhe një faqe që ju pëlqen. Me këtë, çdo studio mund t'ju japë një ofertë të qartë në vend të një hamendësimi. Ne e dërgojmë tonën pas një bisede të shkurtër, me gjithçka të listuar." },
+      ],
+    },
+    "create-website": {
+      slug: "si-te-krijoni-nje-faqe-interneti",
+      title: "Si të krijoni një faqe interneti për biznesin tuaj: 7 hapa",
+      metaTitle: "Si të krijoni një faqe interneti për biznes: 7 hapa",
+      description:
+        "Nga qëllimi dhe domeni deri te lansimi dhe Google: shtatë hapat drejt një faqeje interneti që sjell klientë, të shpjeguar pa zhargon.",
+      blocks: [
+        { p: "Një faqe e mirë interneti për biznes është më shumë se një faqe e bukur. Ajo duhet t'ju sjellë telefonata, rezervime ose shitje. Këta shtatë hapa janë ata që ndjekim në çdo projekt." },
+        { h2: "1. Vendosni për çfarë shërben faqja" },
+        { p: "Më shumë telefonata? Rezervime online? Shitje produktesh? Zgjidhni një qëllim kryesor. Çdo faqe duhet t'i drejtojë vizitorët drejt tij." },
+        { h2: "2. Zgjidhni një domen" },
+        { p: "Le të jetë i shkurtër dhe i lehtë për t'u thënë në telefon. Për një biznes lokal, domeni .mk ndërton besim; për klientë jashtë vendit, edhe .com është zgjedhje e mirë." },
+        { h2: "3. Planifikoni faqet" },
+        { list: [
+          "Ballina: kush jeni dhe çfarë ofroni, në një ekran",
+          "Shërbimet ose produktet",
+          "Rreth nesh dhe vlerësimet",
+          "Kontakti, me telefon, hartë dhe formular",
+        ] },
+        { h2: "4. Përgatitni tekstin dhe fotot" },
+        { p: "Shkruani ashtu siç flisni me klientët. Fotot e vërteta të ambientit, ekipit dhe punës suaj janë gjithmonë më të mira se fotot e gatshme nga interneti." },
+        { h2: "5. Dizajni dhe ndërtimi" },
+        { p: "Këtu bashkohen pamja, struktura dhe funksionet. Kërkoni ta shihni në telefon që herët: shumica e vizitorëve do ta shohin fillimisht aty." },
+        { figure: { src: "/services/shots/petal-1.webp", caption: "Çdo dizajn kontrollohet në telefon dhe kompjuter para se të dalë live." } },
+        { h2: "6. Lidhni Google" },
+        { p: "Lidhni Google Search Console, dërgoni sitemap-in dhe krijoni një Google Business Profile. Pa këtë, njerëzit që ju kërkojnë mund të mos e gjejnë kurrë faqen." },
+        { h2: "7. Lansoni dhe vazhdoni ta përmirësoni" },
+        { p: "Pas lansimit, shikoni cilat faqe vizitohen dhe ku largohen njerëzit. Ndryshime të vogla çdo muaj janë më të mira se një ridizajn i plotë çdo pesë vjet." },
+        { callout: "Doni që t'i kryejmë ne të shtatë hapat? Planifikojmë, dizajnojmë, ndërtojmë dhe e lidhim Google-in për ju." },
+      ],
+    },
+    "wordpress-vs-custom": {
+      slug: "wordpress-apo-faqe-interneti-me-porosi",
+      title: "WordPress apo faqe interneti me porosi: çfarë i duhet biznesit tuaj?",
+      metaTitle: "WordPress apo faqe interneti me porosi? Pro dhe kundër",
+      description:
+        "WordPress është i shkëlqyer për disa faqe dhe zgjedhje e dobët për të tjera. Krahasoni koston, shpejtësinë, sigurinë dhe fleksibilitetin para se të zgjidhni.",
+      blocks: [
+        { p: "WordPress përdoret në një pjesë të madhe të internetit, ndaj shpesh është opsioni i parë për të cilin dëgjojnë njerëzit. Është mjet i mirë, por jo i duhuri për çdo biznes. Ja si të vendosni." },
+        { h2: "Kur WordPress është zgjedhje e mirë" },
+        { list: [
+          "Publikoni shumë artikuj dhe doni t'i redaktoni vetë",
+          "Ju duhet një faqe e thjeshtë shpejt dhe me buxhet të vogël",
+          "Një temë e gatshme tashmë duket afër asaj që doni",
+        ] },
+        { h2: "Ku WordPress bëhet i vështirë" },
+        { list: [
+          "Çdo plugin është kod shtesë që kërkon përditësime, dhe plugin-et e vjetruara janë arsye e shpeshtë pse faqet hakohen",
+          "Shumë plugin-e dhe tema të rënda e bëjnë faqen të ngadaltë, sidomos në telefon",
+          "Funksionet e veçanta, si një sistem rezervimi i bërë për biznesin tuaj, përfundojnë duke luftuar me temën",
+        ] },
+        { h2: "Kur një faqe me porosi ka më shumë kuptim" },
+        { p: "Një faqe me porosi ndërtohet pikërisht për atë që ju duhet dhe asgjë më shumë. Kjo zakonisht do të thotë faqe më të shpejta, më pak përditësime sigurie dhe funksione që i përshtaten mënyrës si punoni realisht, si rezervime, portale për klientë ose lidhje me sistemet tuaja." },
+        { figure: { src: "/services/shots/inntrack-1.webp", caption: "Softueri me porosi, si InnTrack për hotele, bën gjëra për të cilat asnjë shabllon nuk është krijuar." } },
+        { h2: "Kostoja me kalimin e kohës" },
+        { p: "WordPress shpesh është më i lirë në fillim. Një faqe me porosi mund të kushtojë më shumë për ndërtim, por më pak për mirëmbajtje, pa licenca plugin-esh dhe me më pak riparime urgjente. Krahasoni koston për tre vjet, jo vetëm faturën e parë." },
+        { h2: "Këshilla jonë" },
+        { p: "Nëse ju duhet kryesisht një blog ose një faqe e thjeshtë prezantuese, WordPress është në rregull. Nëse shpejtësia, dizajni ose një funksion i caktuar janë të rëndësishëm për biznesin tuaj, zgjidhni me porosi. Nuk jeni të sigurt? Na tregoni çfarë duhet të bëjë faqja dhe do t'ju themi sinqerisht cila përshtatet." },
+      ],
+    },
+  },
+};
+
+export default sq;

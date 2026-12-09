@@ -147,6 +147,7 @@ const en: Dict = {
       { label: "Work", href: "#work" },
       { label: "Approach", href: "#approach" },
       { label: "Start a project", href: "#contact" },
+      { label: "Blog", href: "/blog" },
       { label: "Instagram", href: "https://instagram.com/highlevel.mk" },
       { label: "X", href: "https://x.com/highlevelmk" },
     ],

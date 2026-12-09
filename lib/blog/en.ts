@@ -1,0 +1,110 @@
+import type { BlogCopy } from "./types";
+
+const en: BlogCopy = {
+  indexTitle: "Blog",
+  indexMetaTitle: "Blog: websites, apps and growing online",
+  indexDescription:
+    "Plain-language guides on website costs, building a business website, WordPress vs custom sites and more, from High Level, a web studio in Skopje.",
+  heading: "Notes on websites, apps and growing online",
+  intro: "Short, honest guides for business owners. No jargon, no fluff.",
+  minRead: "min read",
+  readArticle: "Read article",
+  allArticles: "All articles",
+  relatedService: "Related service",
+  ctaTitle: "Have a project in mind?",
+  ctaText: "Tell us what the site has to do. You get a clear quote after a short call.",
+  ctaButton: "Start a project",
+  articles: {
+    "website-cost": {
+      slug: "how-much-does-a-website-cost",
+      title: "How much does a website cost? What actually sets the price",
+      metaTitle: "How much does a website cost? 6 things that set the price",
+      description:
+        "Why one website costs far more than another: pages, design, content, features, languages and upkeep. A clear guide before you ask for a quote.",
+      blocks: [
+        { p: "It is the first question almost every client asks, and the honest answer is: it depends on what the site has to do. Two sites can look similar and still be very different amounts of work. These are the six things that move the price the most, so you can compare quotes properly." },
+        { h2: "1. How many pages, and what kind" },
+        { p: "A one-page site for a café is a different job from a 20-page site for a hotel with rooms, offers and a restaurant. Count the pages you really need, not the ones you might add one day." },
+        { h2: "2. Custom design or a template" },
+        { p: "A template is cheaper and faster, but your site will look like hundreds of others. A custom design is built around your brand and your customers. It takes more time and usually brings in more enquiries." },
+        { h2: "3. Who writes the content" },
+        { p: "Text, photos and video are often what delays a project. If you already have good photos and clear text, the job is smaller. If the studio has to write, translate or shoot content, that is extra work." },
+        { h2: "4. Features" },
+        { list: [
+          "Contact forms and maps are simple.",
+          "Online booking, payments and user accounts take real development time.",
+          "Connections to other tools (CRM, email, stock) add more.",
+        ] },
+        { figure: { src: "/services/shots/melisa-1.webp", caption: "Online booking, like this one for Studio Melisa, is a feature, not just a page." } },
+        { h2: "5. Languages" },
+        { p: "Many businesses in North Macedonia need Macedonian, Albanian and English. Every language means more text, more checks and separate pages for Google, so plan it from the start." },
+        { h2: "6. Upkeep after launch" },
+        { p: "Hosting, the domain, updates and small changes cost something every year. Ask what is included after launch, not only the price of building the site." },
+        { h2: "How to get an accurate quote" },
+        { p: "Write down what the site must do, which pages you need, which languages, and one site you like. With that, any studio can give you a clear quote instead of a guess. We send ours after a short call, with everything listed." },
+      ],
+    },
+    "create-website": {
+      slug: "how-to-create-a-business-website",
+      title: "How to create a website for your business: 7 steps",
+      metaTitle: "How to create a business website in 7 steps",
+      description:
+        "From goal and domain to launch and Google: the seven steps to a business website that brings in clients, explained without jargon.",
+      blocks: [
+        { p: "A good business website is more than a nice page. It should bring you calls, bookings or sales. These seven steps are the ones we follow on every project." },
+        { h2: "1. Decide what the site is for" },
+        { p: "More calls? Online bookings? Selling products? Pick one main goal. Every page should lead visitors towards it." },
+        { h2: "2. Choose a domain" },
+        { p: "Keep it short and easy to say over the phone. For a local business a .mk domain builds trust; for clients abroad a .com works well too." },
+        { h2: "3. Plan the pages" },
+        { list: [
+          "Home: who you are and what you offer, on one screen",
+          "Services or products",
+          "About and reviews",
+          "Contact, with phone, map and a form",
+        ] },
+        { h2: "4. Prepare text and photos" },
+        { p: "Write the way you talk to customers. Real photos of your place, team and work beat stock photos every time." },
+        { h2: "5. Design and build" },
+        { p: "This is where look, layout and features come together. Ask to see it on a phone early: most visitors will see it there first." },
+        { figure: { src: "/services/shots/petal-1.webp", caption: "Every design is checked on phone and desktop before it goes live." } },
+        { h2: "6. Set up Google" },
+        { p: "Connect Google Search Console, submit a sitemap and create a Google Business Profile. Without this, people searching for you may never find the site." },
+        { h2: "7. Launch and keep improving" },
+        { p: "After launch, look at which pages people visit and where they leave. Small changes every month beat a full redesign every five years." },
+        { callout: "Want us to handle all seven steps? We plan, design, build and set up Google for you." },
+      ],
+    },
+    "wordpress-vs-custom": {
+      slug: "wordpress-vs-custom-website",
+      title: "WordPress or a custom website: which one does your business need?",
+      metaTitle: "WordPress or custom website? Pros and cons for businesses",
+      description:
+        "WordPress is great for some sites and a poor fit for others. Compare cost, speed, security and flexibility before you choose.",
+      blocks: [
+        { p: "WordPress runs a huge share of the web, so it is often the first option people hear about. It is a good tool, but not the right one for every business. Here is how to decide." },
+        { h2: "When WordPress is a good choice" },
+        { list: [
+          "You publish a lot of articles and want to edit them yourself",
+          "You need a simple site quickly and on a small budget",
+          "A ready-made theme already looks close to what you want",
+        ] },
+        { h2: "Where WordPress gets difficult" },
+        { list: [
+          "Every plugin is extra code that needs updates, and outdated plugins are a common way sites get hacked",
+          "Lots of plugins and heavy themes make a site slow, especially on phones",
+          "Unusual features, like a booking flow made for your business, end up fighting the theme",
+        ] },
+        { h2: "When a custom website makes more sense" },
+        { p: "A custom site is built for exactly what you need and nothing else. That usually means faster pages, fewer security updates and features that fit how you really work, such as bookings, client portals or connections to your own systems." },
+        { figure: { src: "/services/shots/inntrack-1.webp", caption: "Custom software, like InnTrack for hotels, does things no template was made for." } },
+        { h2: "Cost over time" },
+        { p: "WordPress is often cheaper at the start. A custom site can cost more to build but less to run, with no plugin licences and fewer emergency fixes. Compare the cost over three years, not just the first invoice." },
+        { h2: "Our advice" },
+        { p: "If you mainly need a blog or a simple brochure site, WordPress is fine. If speed, design or a specific feature matter to your business, go custom. Not sure? Tell us what the site has to do and we will tell you honestly which one fits." },
+      ],
+    },
+  },
+};
+
+export default en;

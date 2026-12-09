@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { localePath, locales, SITE_URL } from "@/lib/i18n";
 import { serviceKeys, serviceUrl } from "@/lib/services";
+import { articleKeys, articleMeta, articleUrl, blogIndexPath } from "@/lib/blog";
 
 const abs = (p: string) => (p === "/" ? SITE_URL : `${SITE_URL}${p}`);
 
@@ -24,5 +25,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages },
     }));
   });
-  return [...homes, ...services];
+  const blogLanguages = Object.fromEntries(locales.map((l) => [l, abs(blogIndexPath(l))]));
+  const blogIndexes = locales.map((l) => ({
+    url: abs(blogIndexPath(l)),
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+    alternates: { languages: blogLanguages },
+  }));
+  const articles = articleKeys.flatMap((k) => {
+    const languages = Object.fromEntries(locales.map((l) => [l, articleUrl(l, k)]));
+    return locales.map((l) => ({
+      url: articleUrl(l, k),
+      lastModified: new Date(articleMeta[k].published),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+      alternates: { languages },
+    }));
+  });
+  return [...homes, ...services, ...blogIndexes, ...articles];
 }

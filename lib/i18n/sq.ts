@@ -147,6 +147,7 @@ const sq: Dict = {
       { label: "Puna", href: "#work" },
       { label: "Qasja", href: "#approach" },
       { label: "Nis një projekt", href: "#contact" },
+      { label: "Blog", href: "/sq/blog" },
       { label: "Instagram", href: "https://instagram.com/highlevel.mk" },
       { label: "X", href: "https://x.com/highlevelmk" },
     ],

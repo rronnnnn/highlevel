@@ -147,6 +147,7 @@ const mk: Dict = {
       { label: "Работа", href: "#work" },
       { label: "Пристап", href: "#approach" },
       { label: "Започни проект", href: "#contact" },
+      { label: "Блог", href: "/mk/blog" },
       { label: "Instagram", href: "https://instagram.com/highlevel.mk" },
       { label: "X", href: "https://x.com/highlevelmk" },
     ],
