@@ -51,6 +51,8 @@ export type OptionWheelHandle = {
 
 export type OptionWheelProps = {
   items?: string[];
+  /** optional link per item: a plain click/tap opens it, a drag never does */
+  hrefs?: string[];
   defaultSelected?: number;
   onChange?: (index: number, label: string) => void;
   textColor?: string;
@@ -74,6 +76,7 @@ export type OptionWheelProps = {
 
 const OptionWheel = forwardRef<OptionWheelHandle, OptionWheelProps>(function OptionWheel({
   items = DEFAULT_ITEMS,
+  hrefs,
   defaultSelected = 3,
   onChange,
   textColor = "#a6a6a6",
@@ -345,7 +348,7 @@ const OptionWheel = forwardRef<OptionWheelHandle, OptionWheelProps>(function Opt
   return (
     <div
       ref={rootRef}
-      role="listbox"
+      role={hrefs ? "list" : "listbox"}
       tabIndex={0}
       aria-label="Option wheel"
       className={`option-wheel${side === "right" ? " option-wheel--right" : ""}${isDragging ? " option-wheel--dragging" : ""}${className ? ` ${className}` : ""}`}
@@ -373,12 +376,26 @@ const OptionWheel = forwardRef<OptionWheelHandle, OptionWheelProps>(function Opt
           ref={(el) => {
             itemRefs.current[index] = el;
           }}
-          role="option"
-          aria-selected={selectedIndex === index}
+          role={hrefs ? "listitem" : "option"}
+          aria-selected={hrefs ? undefined : selectedIndex === index}
           className={`option-wheel__item${selectedIndex === index ? " option-wheel__item--selected" : ""}`}
-          onClick={() => handleItemClick(index)}
+          onClick={hrefs?.[index] ? undefined : () => handleItemClick(index)}
         >
-          {label}
+          {hrefs?.[index] ? (
+            <a
+              href={hrefs[index]}
+              className="option-wheel__link"
+              draggable={false}
+              onClick={(e) => {
+                // the gesture was a drag/swipe of the wheel, not a click
+                if (dragMovedRef.current) e.preventDefault();
+              }}
+            >
+              {label}
+            </a>
+          ) : (
+            label
+          )}
         </div>
       ))}
     </div>

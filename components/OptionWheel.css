@@ -48,3 +48,17 @@
 .option-wheel__item--selected {
   font-weight: 500;
 }
+
+/* item rendered as a link (services wheel): keep the wheel's own colour and
+   motion, just make it clickable */
+.option-wheel__link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-user-drag: none;
+}
+
+.option-wheel__link:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 0.15em;
+}

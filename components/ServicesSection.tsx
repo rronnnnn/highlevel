@@ -5,6 +5,11 @@ import OptionWheel, { type OptionWheelHandle } from "@/components/OptionWheel";
 import { getGsap } from "@/lib/gsap";
 import { deferSetup } from "@/lib/deferSetup";
 import { useDict } from "@/components/DictProvider";
+import { servicePath } from "@/lib/services";
+import type { ServiceKey } from "@/lib/services/types";
+
+// Websites, Software, Social Media, eCommerce, Automation, Systems, Branding
+const wheelServiceKeys: ServiceKey[] = ["websites", "apps", "social", "ecommerce", "automation", "crm", "branding"];
 
 // how much scroll distance (as % of viewport height) the section holds for —
 // gives the wheel room to be scrolled through a couple times before releasing
@@ -17,8 +22,13 @@ const CYCLES_PER_PIN = 2;
 const SETTLE_DELAY_MS = 140;
 
 export default function ServicesSection() {
-  const { services, servicesHeading } = useDict();
+  const { services, servicesHeading, locale } = useDict();
   const serviceLabels = useMemo(() => services.map((s) => s.short), [services]);
+  // wheel order (lib/i18n services) → service page key; same order in every language
+  const serviceHrefs = useMemo(
+    () => wheelServiceKeys.map((k) => servicePath(locale, k)),
+    [locale]
+  );
   const sectionRef = useRef<HTMLElement>(null);
   const wheelRef = useRef<OptionWheelHandle>(null);
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -111,6 +121,7 @@ export default function ServicesSection() {
         <OptionWheel
           ref={wheelRef}
           items={serviceLabels}
+          hrefs={serviceHrefs}
           defaultSelected={0}
           fontSize={fontSize}
           spacing={1.4}
