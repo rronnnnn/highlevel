@@ -148,6 +148,7 @@ const mk: Dict = {
       { label: "Пристап", href: "#approach" },
       { label: "Започни проект", href: "#contact" },
       { label: "Instagram", href: "https://instagram.com/highlevel.mk" },
+      { label: "X", href: "https://x.com/highlevelmk" },
     ],
     contactLines: [
       "mkhighlevel@gmail.com",

@@ -57,7 +57,7 @@ export function buildJsonLd(locale: Locale) {
       { "@type": "Place", name: "Balkans" },
     ],
     knowsLanguage: ["en", "mk", "sq"],
-    sameAs: ["https://instagram.com/highlevel.mk", "https://work.highlevel.mk"],
+    sameAs: ["https://instagram.com/highlevel.mk", "https://x.com/highlevelmk", "https://work.highlevel.mk"],
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Services",
