@@ -2,7 +2,6 @@ import { Inter } from "next/font/google";
 import "@/app/globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import DotField from "@/components/DotField";
-import Preloader from "@/components/Preloader";
 import { DictProvider } from "@/components/DictProvider";
 import { dictionaries, type Locale } from "@/lib/i18n";
 import { buildJsonLd } from "@/lib/seo";
@@ -31,7 +30,6 @@ export default function SiteShell({
           }}
         />
         <DictProvider dict={dictionaries[locale]}>
-          <Preloader />
           <DotField />
           <SmoothScroll>{children}</SmoothScroll>
         </DictProvider>

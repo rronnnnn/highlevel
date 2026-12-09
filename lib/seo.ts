@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { dictionaries, localePath, SITE_URL, type Locale } from "@/lib/i18n";
+import { dictionaries, localePath, locales, SITE_URL, type Locale } from "@/lib/i18n";
+import { servicePath, servicesCopy, serviceUrl, type ServiceKey } from "@/lib/services";
 
 export function buildMetadata(locale: Locale): Metadata {
   const d = dictionaries[locale].seo;
@@ -66,4 +67,71 @@ export function buildJsonLd(locale: Locale) {
       })),
     },
   };
+}
+
+export function buildServiceMetadata(locale: Locale, key: ServiceKey): Metadata {
+  const page = servicesCopy[locale].pages[key];
+  const languages: Record<string, string> = Object.fromEntries(
+    locales.map((l) => [l, servicePath(l, key)]),
+  );
+  languages["x-default"] = servicePath("en", key);
+  return {
+    title: page.metaTitle,
+    description: page.metaDescription,
+    alternates: { canonical: servicePath(locale, key), languages },
+    openGraph: {
+      type: "website",
+      url: serviceUrl(locale, key),
+      siteName: "High Level",
+      title: `${page.metaTitle} — High Level`,
+      description: page.metaDescription,
+      locale: dictionaries[locale].seo.ogLocale,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "High Level" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${page.metaTitle} — High Level`,
+      description: page.metaDescription,
+      images: ["/opengraph-image"],
+    },
+  };
+}
+
+export function buildServiceJsonLd(locale: Locale, key: ServiceKey) {
+  const copy = servicesCopy[locale];
+  const page = copy.pages[key];
+  const homeUrl = locale === "en" ? SITE_URL : `${SITE_URL}${localePath[locale]}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: page.h1,
+      description: page.metaDescription,
+      url: serviceUrl(locale, key),
+      inLanguage: locale,
+      provider: { "@id": `${SITE_URL}/#organization` },
+      areaServed: [
+        { "@type": "Place", name: "Europe" },
+        { "@type": "Place", name: "Balkans" },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: copy.labels.home, item: homeUrl },
+        { "@type": "ListItem", position: 2, name: page.name, item: serviceUrl(locale, key) },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      inLanguage: locale,
+      mainEntity: page.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ];
 }

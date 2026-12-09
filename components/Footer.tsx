@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDict } from "@/components/DictProvider";
 import { localePath, locales, type PolicyKey } from "@/lib/i18n";
+import { serviceKeys, servicePath, servicesCopy } from "@/lib/services";
 import { getGsap } from "@/lib/gsap";
 
 const LANGUAGE_NAMES = { en: "English", mk: "Македонски", sq: "Shqip" } as const;
@@ -40,7 +41,7 @@ export default function Footer() {
 
   return (
     <footer className="relative w-full overflow-hidden border-t border-hairline bg-background px-6 pt-16 md:pt-20">
-      <div className="mx-auto flex max-w-6xl flex-col gap-16 md:flex-row md:justify-between">
+      <div className="mx-auto flex max-w-6xl flex-col gap-12 md:flex-row md:flex-wrap md:justify-between md:gap-x-10">
         <div className="max-w-sm">
           <div className="display-heavy text-2xl text-foreground">
             {footer.logo}
@@ -54,12 +55,27 @@ export default function Footer() {
             {footer.links.map((link) => (
               <a
                 key={link.label}
-                href={link.href}
+                href={link.href.startsWith("#") ? `${localePath[locale]}${link.href}` : link.href}
                 target={link.href.startsWith("http") ? "_blank" : undefined}
                 rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
                 className="text-foreground-dim/80 transition-colors hover:text-foreground"
               >
                 {link.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <span className="meta-label">{servicesCopy[locale].labels.services}</span>
+          <nav className="flex flex-col gap-2">
+            {serviceKeys.map((k) => (
+              <a
+                key={k}
+                href={servicePath(locale, k)}
+                className="text-foreground-dim/80 transition-colors hover:text-foreground"
+              >
+                {servicesCopy[locale].pages[k].name}
               </a>
             ))}
           </nav>
