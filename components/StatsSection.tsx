@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { getGsap } from "@/lib/gsap";
-import { stats } from "@/lib/content";
+import { useDict } from "@/components/DictProvider";
 
 export default function StatsSection() {
+  const { stats } = useDict();
   const sectionRef = useRef<HTMLElement>(null);
   const numberRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -42,7 +43,7 @@ export default function StatsSection() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [stats]);
 
   return (
     <section

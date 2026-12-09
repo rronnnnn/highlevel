@@ -2,13 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import Reveal from "@/components/Reveal";
-import { contact } from "@/lib/content";
+import { useDict } from "@/components/DictProvider";
 
 type Status = "idle" | "loading" | "success" | "error";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ContactSection() {
+  const { contact } = useDict();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -17,10 +18,10 @@ export default function ContactSection() {
 
   function validate() {
     const next: Record<string, string> = {};
-    if (!name.trim()) next.name = "Name is required.";
-    if (!email.trim()) next.email = "Email is required.";
-    else if (!EMAIL_RE.test(email.trim())) next.email = "Enter a valid email.";
-    if (!message.trim()) next.message = "Message is required.";
+    if (!name.trim()) next.name = contact.errors.nameRequired;
+    if (!email.trim()) next.email = contact.errors.emailRequired;
+    else if (!EMAIL_RE.test(email.trim())) next.email = contact.errors.emailInvalid;
+    if (!message.trim()) next.message = contact.errors.messageRequired;
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -82,7 +83,7 @@ export default function ContactSection() {
           >
             <div className="flex flex-col gap-2">
               <label htmlFor="name" className="meta-label">
-                Name
+                {contact.labels.name}
               </label>
               <input
                 id="name"
@@ -99,7 +100,7 @@ export default function ContactSection() {
 
             <div className="flex flex-col gap-2">
               <label htmlFor="email" className="meta-label">
-                Email
+                {contact.labels.email}
               </label>
               <input
                 id="email"
@@ -116,7 +117,7 @@ export default function ContactSection() {
 
             <div className="flex flex-col gap-2">
               <label htmlFor="message" className="meta-label">
-                Message
+                {contact.labels.message}
               </label>
               <textarea
                 id="message"
@@ -134,8 +135,7 @@ export default function ContactSection() {
 
             {status === "error" && (
               <p className="text-sm text-foreground-dim/80">
-                Something went wrong sending your message. Please try again or
-                reach us directly at mkhighlevel@gmail.com.
+                {contact.sendError}
               </p>
             )}
 
@@ -144,7 +144,7 @@ export default function ContactSection() {
               disabled={status === "loading"}
               className="mt-4 self-center rounded-full border border-foreground px-8 py-4 text-sm font-medium uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
             >
-              {status === "loading" ? "Sending…" : "Send message"}
+              {status === "loading" ? contact.sending : contact.send}
             </button>
           </form>
         )}

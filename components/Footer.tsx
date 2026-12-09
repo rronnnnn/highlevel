@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { footer, legalPolicies } from "@/lib/content";
+import { useDict } from "@/components/DictProvider";
+import { localePath, locales, type PolicyKey } from "@/lib/i18n";
 import { getGsap } from "@/lib/gsap";
 
-type PolicyKey = keyof typeof legalPolicies;
+const LANGUAGE_NAMES = { en: "English", mk: "Македонски", sq: "Shqip" } as const;
 
 export default function Footer() {
+  const { footer, legalPolicies, locale } = useDict();
   const [openPolicy, setOpenPolicy] = useState<PolicyKey | null>(null);
   const bigTextRef = useRef<HTMLSpanElement>(null);
 
@@ -47,7 +49,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <span className="meta-label">Navigate</span>
+          <span className="meta-label">{footer.navigateLabel}</span>
           <nav className="flex flex-col gap-2">
             {footer.links.map((link) => (
               <a
@@ -64,12 +66,34 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <span className="meta-label">Contact</span>
+          <span className="meta-label">{footer.contactLabel}</span>
           <div className="flex flex-col gap-2 text-foreground-dim/80">
             {footer.contactLines.map((line) => (
               <span key={line}>{line}</span>
             ))}
           </div>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <span className="meta-label">{footer.languageLabel}</span>
+          <nav className="flex flex-col gap-2">
+            {locales.map((l) => (
+              <a
+                key={l}
+                href={localePath[l]}
+                hrefLang={l}
+                lang={l}
+                aria-current={l === locale ? "page" : undefined}
+                className={
+                  l === locale
+                    ? "text-foreground"
+                    : "text-foreground-dim/80 transition-colors hover:text-foreground"
+                }
+              >
+                {LANGUAGE_NAMES[l]}
+              </a>
+            ))}
+          </nav>
         </div>
       </div>
 
@@ -114,7 +138,7 @@ export default function Footer() {
               <button
                 type="button"
                 onClick={() => setOpenPolicy(null)}
-                aria-label="Close"
+                aria-label={footer.closeLabel}
                 className="text-foreground-dim/60 transition-colors hover:text-foreground"
               >
                 ✕

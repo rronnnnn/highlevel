@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/Reveal";
-import { work } from "@/lib/content";
+import { useDict } from "@/components/DictProvider";
 
 type Wall = { start(): void; stop(): void; dispose(): void };
 
 export default function WorkSection() {
+  const { work } = useDict();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
 

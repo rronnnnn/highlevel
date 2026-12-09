@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getGsap } from "@/lib/gsap";
 import { deferSetup } from "@/lib/deferSetup";
-import { approach } from "@/lib/content";
+import { useDict } from "@/components/DictProvider";
 
-// keep only steps 1, 2, and 5 — Strategy first, Designed to the pixel, A partnership after launch
-const steps = [approach[0], approach[1], approach[4]];
 
 // percent of viewport height the scroll must travel between each step — long
 // and slow, so the path/cursor motion reads as deliberate rather than instant
 const SEGMENT_VH = 260;
 
 export default function ApproachSection() {
+  const { approach, approachHeading } = useDict();
+  // keep only steps 1, 2, and 5 — Strategy first, Designed to the pixel, A partnership after launch
+  const steps = useMemo(() => [approach[0], approach[1], approach[4]], [approach]);
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const segment1Ref = useRef<SVGPathElement>(null);
@@ -304,7 +305,7 @@ export default function ApproachSection() {
       cancelSetup();
       ctx.revert();
     };
-  }, [size.width, size.height, h, mobilePathD]);
+  }, [size.width, size.height, h, mobilePathD, steps]);
 
   return (
     <section
@@ -317,7 +318,7 @@ export default function ApproachSection() {
         className="relative mx-auto flex h-auto max-w-6xl flex-col gap-16 md:h-full md:gap-0"
       >
         <h2 className="display-heavy max-w-2xl text-[9vw] leading-none text-foreground sm:text-5xl md:absolute md:left-0 md:top-12 md:max-w-sm md:text-4xl">
-          We deliver solutions, not just deliverables.
+          {approachHeading}
         </h2>
 
         <svg

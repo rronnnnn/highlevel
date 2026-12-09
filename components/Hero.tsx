@@ -4,10 +4,11 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { getGsap } from "@/lib/gsap";
 import { heroObjects } from "@/lib/heroObjects";
-import { hero } from "@/lib/content";
+import { useDict } from "@/components/DictProvider";
 import { PRELOADER_REVEAL_MS } from "@/lib/preloader";
 
 export default function Hero() {
+  const { hero } = useDict();
   const sectionRef = useRef<HTMLElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const headlineInnerRef = useRef<HTMLSpanElement>(null);
@@ -204,29 +205,31 @@ export default function Hero() {
       </div>
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+        <div className="hero-float flex flex-col items-center">
         <h1
           ref={headlineRef}
-          className="display-heavy max-w-5xl text-[12vw] text-foreground sm:text-[9vw] md:text-[7.5vw]"
+          className="display-heavy text-float max-w-5xl text-[12vw] text-foreground sm:text-[9vw] md:text-[7.5vw]"
         >
-          <span ref={headlineInnerRef} className="block">
+          <span ref={headlineInnerRef} className="text-gradient block pb-[0.08em]">
             {hero.headline}
           </span>
         </h1>
         <p
           ref={sublineRef}
-          className="mt-6 max-w-xl text-balance text-base text-foreground-dim/80 sm:text-lg"
+          className="display-heavy text-float-sm mt-6 max-w-xl text-balance text-base !leading-snug !tracking-normal sm:text-lg"
         >
-          <span ref={sublineInnerRef} className="inline-block">
+          <span ref={sublineInnerRef} className="text-gradient inline-block">
             {hero.subline}
           </span>
         </p>
+        </div>
 
         <div
           ref={scrollCueRef}
           className="absolute bottom-10 left-1/2 -translate-x-1/2 text-xs uppercase tracking-[0.18em] text-foreground-dim/50"
         >
           <span ref={scrollCueInnerRef} className="inline-block">
-            ↓ scroll
+            {hero.scrollCue}
           </span>
         </div>
       </div>

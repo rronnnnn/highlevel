@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import OptionWheel, { type OptionWheelHandle } from "@/components/OptionWheel";
 import { getGsap } from "@/lib/gsap";
 import { deferSetup } from "@/lib/deferSetup";
-import { serviceLabels } from "@/lib/content";
+import { useDict } from "@/components/DictProvider";
 
 // how much scroll distance (as % of viewport height) the section holds for —
 // gives the wheel room to be scrolled through a couple times before releasing
@@ -17,6 +17,8 @@ const CYCLES_PER_PIN = 2;
 const SETTLE_DELAY_MS = 140;
 
 export default function ServicesSection() {
+  const { services, servicesHeading } = useDict();
+  const serviceLabels = useMemo(() => services.map((s) => s.short), [services]);
   const sectionRef = useRef<HTMLElement>(null);
   const wheelRef = useRef<OptionWheelHandle>(null);
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -91,7 +93,7 @@ export default function ServicesSection() {
       ctx.revert();
       if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
     };
-  }, []);
+  }, [serviceLabels.length]);
 
   return (
     <section
@@ -101,7 +103,7 @@ export default function ServicesSection() {
     >
       <div className="mx-auto flex max-w-4xl shrink-0 flex-col items-center gap-4 text-center">
         <h2 className="display-heavy text-[10vw] leading-none text-foreground sm:text-6xl md:text-7xl">
-          Our services:
+          {servicesHeading}
         </h2>
       </div>
 

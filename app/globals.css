@@ -52,9 +52,51 @@ body {
 }
 
 .display-heavy {
-  font-weight: 800;
+  /* Helvetica is not a web font: Apple devices get the real one, Windows gets
+     Arial, Linux gets Nimbus Sans (a Helvetica clone). */
+  font-family: "Helvetica Neue", Helvetica, "Nimbus Sans", Arial, sans-serif;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 0.95;
+}
+
+/* hero text floats: no outline or edge, just a soft shadow dropped well below
+   the letters, plus a slow bob. drop-shadow (not text-shadow) so it works with
+   gradient-clipped text. */
+/* soft, close dark shadow: invisible on the black page, but it darkens the
+   3D icons right around each letter wherever the text overlaps them */
+.text-float {
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.95))
+    drop-shadow(0 0 10px rgba(0, 0, 0, 0.9))
+    drop-shadow(0 6px 24px rgba(0, 0, 0, 0.85));
+}
+
+.text-float-sm {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.95))
+    drop-shadow(0 0 8px rgba(0, 0, 0, 0.85));
+}
+
+@keyframes hero-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-float { animation: none; }
+}
+
+/* silver gradient text, kept bright enough to read over the hero objects */
+.text-gradient {
+  background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, rgba(255, 255, 255, 0.62) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .fx-canvas {

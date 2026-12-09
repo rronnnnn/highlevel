@@ -6,7 +6,7 @@ import WorkSection from "@/components/WorkSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 
-export default function Home() {
+export default function HomePage() {
   return (
     <main className="bg-background">
       <Hero />
