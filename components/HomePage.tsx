@@ -1,3 +1,4 @@
+import Preloader from "@/components/Preloader";
 import Hero from "@/components/Hero";
 import StatsSection from "@/components/StatsSection";
 import ServicesSection from "@/components/ServicesSection";
@@ -8,6 +9,8 @@ import Footer from "@/components/Footer";
 
 export default function HomePage() {
   return (
+    <>
+    <Preloader />
     <main className="bg-background">
       <Hero />
       <StatsSection />
@@ -17,5 +20,6 @@ export default function HomePage() {
       <ContactSection />
       <Footer />
     </main>
+    </>
   );
 }

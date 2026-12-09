@@ -1,15 +1,28 @@
 import type { MetadataRoute } from "next";
 import { localePath, locales, SITE_URL } from "@/lib/i18n";
+import { serviceKeys, serviceUrl } from "@/lib/services";
 
 const abs = (p: string) => (p === "/" ? SITE_URL : `${SITE_URL}${p}`);
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const languages = Object.fromEntries(locales.map((l) => [l, abs(localePath[l])]));
-  return locales.map((l) => ({
+  const now = new Date();
+  const homeLanguages = Object.fromEntries(locales.map((l) => [l, abs(localePath[l])]));
+  const homes = locales.map((l) => ({
     url: abs(localePath[l]),
-    lastModified: new Date(),
-    changeFrequency: "monthly",
+    lastModified: now,
+    changeFrequency: "monthly" as const,
     priority: l === "en" ? 1 : 0.9,
-    alternates: { languages },
+    alternates: { languages: homeLanguages },
   }));
+  const services = serviceKeys.flatMap((k) => {
+    const languages = Object.fromEntries(locales.map((l) => [l, serviceUrl(l, k)]));
+    return locales.map((l) => ({
+      url: serviceUrl(l, k),
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+      alternates: { languages },
+    }));
+  });
+  return [...homes, ...services];
 }
