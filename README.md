@@ -45,7 +45,7 @@ A single-page marketing site with a monochrome, editorial look: heavy Helvetica 
 git clone https://github.com/rronnnnn/highlevel.git
 cd highlevel
 npm install
-cp .env.example .env.local   # then fill in the Formspree endpoint
+echo 'NEXT_PUBLIC_FORMSPREE_ENDPOINT=<your Formspree URL>' > .env.local
 npm run dev
 ```
 
